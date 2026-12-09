@@ -7,6 +7,8 @@ import java.nio.charset.StandardCharsets;
 public class mioThread extends Thread {
 
     private Socket s;
+   
+    private static final String[] ESTENSIONI = { "txt", "md", "csv" };
 
     public mioThread(Socket s) {
         this.s = s;
@@ -45,22 +47,35 @@ public class mioThread extends Thread {
                 return;
             }
 
-            String nomeFile = parti[1];
+            String nomeBase = parti[1];
             File cartella = new File("documenti");
-            File file = new File(cartella, nomeFile);
+            File fileTrovato = null;
+            String estensioneTrovata = null;
 
-            System.out.println("Cerco in: " + file.getAbsolutePath());
+           
+            for (String ext : ESTENSIONI) {
+                File candidato = new File(cartella, nomeBase + "." + ext);
+                System.out.println("Cerco in: " + candidato.getAbsolutePath());
+                if (candidato.isFile()) {
+                    fileTrovato = candidato;
+                    estensioneTrovata = ext;
+                    break; 
+                }
+            }
 
-            if (!file.isFile()) {
+            if (fileTrovato == null) {
                 inviaErrore(out, "ERR NOTFOUND");
                 return;
             }
 
             boolean statoInviato = false;
             try (BufferedReader lettoreFile = new BufferedReader(
-                    new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+                    new InputStreamReader(new FileInputStream(fileTrovato), StandardCharsets.UTF_8))) {
+                
                 out.println("OK FILE");
-                out.println(); // Riga vuota
+                statoInviato = true; 
+                out.println("TYPE " + estensioneTrovata); 
+                out.println(); 
 
                 String riga;
                 while ((riga = lettoreFile.readLine()) != null) {
@@ -80,10 +95,8 @@ public class mioThread extends Thread {
     }
 
     private boolean isNomeValido(String nome) {
-        if (nome.contains("/") || nome.contains("\\") || nome.contains("..")) {
-            return false;
-        }
-        if (!nome.endsWith(".txt") || nome.equals(".txt")) {
+     
+        if (nome.contains(".") || nome.contains("/") || nome.contains("\\")) {
             return false;
         }
         return true;
