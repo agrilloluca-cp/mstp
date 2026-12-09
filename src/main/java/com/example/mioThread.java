@@ -35,19 +35,19 @@ public class mioThread extends Thread {
 
             String richiestaPulita = richiesta.trim();
             if (richiestaPulita.isEmpty()) {
-                inviaErrore(out, "ERR SYNTAX");
+                inviaErrore(out, "400 Bad Request");
                 return;
             }
 
             String[] parti = richiestaPulita.split("\\s+");
 
             if (!parti[0].equals("LEGGI")) {
-                inviaErrore(out, "ERR UNKNOWNCMD");
+                inviaErrore(out, "501 Not Implemented");
                 return;
             }
 
             if (parti.length != 2 || !isNomeValido(parti[1])) {
-                inviaErrore(out, "ERR SYNTAX");
+                inviaErrore(out, "400 Bad Request");
                 return;
             }
 
@@ -70,7 +70,7 @@ public class mioThread extends Thread {
             }
 
             if (fileTrovato == null) {
-                inviaErrore(out, "ERR NOTFOUND");
+                inviaErrore(out, "404 Not Found");
                 return;
             }
 
@@ -87,7 +87,7 @@ public class mioThread extends Thread {
                 out.flush();
             } catch (IOException e) {
                 if (!statoInviato) {
-                    inviaErrore(out, "ERR READ");
+                    inviaErrore(out, "500 Internal Server Error");
                 } else {
                     System.err.println("Errore durante l'invio del file: " + e.getMessage());
                 }
