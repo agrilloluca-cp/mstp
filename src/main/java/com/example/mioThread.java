@@ -3,14 +3,15 @@ package com.example;
 import java.io.*;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 
 public class mioThread extends Thread {
 
     private Socket s;
     private static final String[][] TIPI = {
-        { "txt", "text/plain; charset=utf-8" },
-        { "md",  "text/markdown; charset=utf-8" },
-        { "csv", "text/csv; charset=utf-8" }
+            { "txt", "text/plain; charset=utf-8" },
+            { "md", "text/markdown; charset=utf-8" },
+            { "csv", "text/csv; charset=utf-8" }
     };
 
     public mioThread(Socket s) {
@@ -55,11 +56,10 @@ public class mioThread extends Thread {
             File fileTrovato = null;
             String contentTypeTrovato = null;
 
-
             for (String[] rigaTipo : TIPI) {
                 String ext = rigaTipo[0];
                 String mime = rigaTipo[1];
-                
+
                 File candidato = new File(cartella, nomeBase + "." + ext);
                 System.out.println("Cerco in: " + candidato.getAbsolutePath());
                 if (candidato.isFile()) {
@@ -75,18 +75,16 @@ public class mioThread extends Thread {
             }
 
             boolean statoInviato = false;
-            try (BufferedReader lettoreFile = new BufferedReader(
-                    new InputStreamReader(new FileInputStream(fileTrovato), StandardCharsets.UTF_8))) {
-                
-                out.println("OK FILE");
-                statoInviato = true;
-                out.println("Content-Type: " + contentTypeTrovato); 
-                out.println();
+            try {
+                byte[] dati = Files.readAllBytes(fileTrovato.toPath());
+                String contenuto = new String(dati, StandardCharsets.UTF_8);
 
-                String riga;
-                while ((riga = lettoreFile.readLine()) != null) {
-                    out.println(riga);
-                }
+                out.println("OK FILE");
+                out.println("Content-Type: " + contentTypeTrovato);
+                out.println("Content-Length: " + dati.length);
+                out.println();
+                out.print(contenuto);
+                out.flush();
             } catch (IOException e) {
                 if (!statoInviato) {
                     inviaErrore(out, "ERR READ");
