@@ -7,8 +7,11 @@ import java.nio.charset.StandardCharsets;
 public class mioThread extends Thread {
 
     private Socket s;
-   
-    private static final String[] ESTENSIONI = { "txt", "md", "csv" };
+    private static final String[][] TIPI = {
+        { "txt", "text/plain; charset=utf-8" },
+        { "md",  "text/markdown; charset=utf-8" },
+        { "csv", "text/csv; charset=utf-8" }
+    };
 
     public mioThread(Socket s) {
         this.s = s;
@@ -50,16 +53,19 @@ public class mioThread extends Thread {
             String nomeBase = parti[1];
             File cartella = new File("documenti");
             File fileTrovato = null;
-            String estensioneTrovata = null;
+            String contentTypeTrovato = null;
 
-           
-            for (String ext : ESTENSIONI) {
+
+            for (String[] rigaTipo : TIPI) {
+                String ext = rigaTipo[0];
+                String mime = rigaTipo[1];
+                
                 File candidato = new File(cartella, nomeBase + "." + ext);
                 System.out.println("Cerco in: " + candidato.getAbsolutePath());
                 if (candidato.isFile()) {
                     fileTrovato = candidato;
-                    estensioneTrovata = ext;
-                    break; 
+                    contentTypeTrovato = mime;
+                    break;
                 }
             }
 
@@ -73,9 +79,9 @@ public class mioThread extends Thread {
                     new InputStreamReader(new FileInputStream(fileTrovato), StandardCharsets.UTF_8))) {
                 
                 out.println("OK FILE");
-                statoInviato = true; 
-                out.println("TYPE " + estensioneTrovata); 
-                out.println(); 
+                statoInviato = true;
+                out.println("Content-Type: " + contentTypeTrovato); 
+                out.println();
 
                 String riga;
                 while ((riga = lettoreFile.readLine()) != null) {
@@ -95,7 +101,6 @@ public class mioThread extends Thread {
     }
 
     private boolean isNomeValido(String nome) {
-     
         if (nome.contains(".") || nome.contains("/") || nome.contains("\\")) {
             return false;
         }
